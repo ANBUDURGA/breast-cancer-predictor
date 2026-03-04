@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Early Breast Cancer Risk Predictor | AI-Powered Diagnosis</title>
+    <meta name="description" content="Advanced breast cancer risk prediction using machine learning with explainable AI. Understand your risk factors with SHAP and LIME explanations.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- ==================== HEADER ==================== -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="20" cy="20" r="18" stroke="url(#grad)" stroke-width="2.5"/>
+                        <path d="M20 8 L20 32 M14 14 Q20 20 14 26 M26 14 Q20 20 26 26" stroke="url(#grad)" stroke-width="2" stroke-linecap="round"/>
+                        <defs><linearGradient id="grad" x1="0" y1="0" x2="40" y2="40"><stop stop-color="#06d6a0"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="logo-title">BreastCare AI</h1>
+                    <p class="logo-subtitle">Early Risk Detection</p>
+                </div>
+            </div>
+            <nav class="nav">
+                <a href="#predictor" class="nav-link active">Predictor</a>
+                <a href="#models" class="nav-link">Models</a>
+                <a href="#about" class="nav-link">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== HERO ==================== -->
+    <section class="hero">
+        <div class="hero-bg-orb orb-1"></div>
+        <div class="hero-bg-orb orb-2"></div>
+        <div class="hero-bg-orb orb-3"></div>
+        <div class="hero-content">
+            <span class="hero-badge">AI-Powered • Explainable • Transparent</span>
+            <h2 class="hero-title">Early Breast Cancer<br><span class="gradient-text">Risk Predictor</span></h2>
+            <p class="hero-desc">
+                Advanced machine learning models analyze 30 cell nucleus features to predict breast cancer risk.
+                Every prediction comes with a detailed explanation of <strong>why</strong> the result was made — 
+                powered by SHAP and LIME explainable AI.
+            </p>
+            <div class="hero-stats">
+                <div class="stat-card">
+                    <span class="stat-value" id="stat-accuracy">—</span>
+                    <span class="stat-label">Accuracy</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="stat-auc">—</span>
+                    <span class="stat-label">ROC AUC</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">3</span>
+                    <span class="stat-label">ML Models</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">30</span>
+                    <span class="stat-label">Features</span>
+                </div>
+            </div>
+            <a href="#predictor" class="cta-button">
+                <span>Start Risk Assessment</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </section>
+
+    <!-- ==================== PREDICTOR SECTION ==================== -->
+    <section id="predictor" class="section">
+        <div class="section-header">
+            <h2 class="section-title">Risk Assessment</h2>
+            <p class="section-desc">Enter cell nucleus measurements or load a sample patient to get started</p>
+        </div>
+
+        <!-- Sample patients -->
+        <div class="sample-patients" id="sample-patients">
+            <h3 class="subsection-title">Quick Start — Load Sample Patient</h3>
+            <div class="sample-grid" id="sample-grid">
+                <div class="sample-card loading-shimmer">Loading samples...</div>
+            </div>
+        </div>
+
+        <!-- Input form -->
+        <form id="predict-form" class="feature-form">
+            <div class="form-header">
+                <h3 class="subsection-title">Cell Nucleus Features</h3>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-ghost" id="btn-clear">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+                        Clear All
+                    </button>
+                </div>
+            </div>
+
+            <!-- Feature groups -->
+            <div class="feature-groups">
+                <div class="feature-group" id="group-mean">
+                    <div class="group-header" data-group="mean">
+                        <div class="group-icon mean">μ</div>
+                        <div>
+                            <h4>Mean Values</h4>
+                            <p>Average measurements across all cells</p>
+                        </div>
+                        <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                    </div>
+                    <div class="group-inputs open" id="inputs-mean"></div>
+                </div>
+
+                <div class="feature-group" id="group-se">
+                    <div class="group-header" data-group="se">
+                        <div class="group-icon se">σ</div>
+                        <div>
+                            <h4>Standard Error</h4>
+                            <p>Variation in measurements</p>
+                        </div>
+                        <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                    </div>
+                    <div class="group-inputs" id="inputs-se"></div>
+                </div>
+
+                <div class="feature-group" id="group-worst">
+                    <div class="group-header" data-group="worst">
+                        <div class="group-icon worst">⚠</div>
+                        <div>
+                            <h4>Worst Values</h4>
+                            <p>Largest / most extreme measurements</p>
+                        </div>
+                        <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+                    </div>
+                    <div class="group-inputs" id="inputs-worst"></div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-large" id="btn-predict">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                <span>Analyze Risk</span>
+            </button>
+        </form>
+    </section>
+
+    <!-- ==================== RESULTS SECTION ==================== -->
+    <section id="results" class="section results-section" style="display:none;">
+        <div class="section-header">
+            <h2 class="section-title">Prediction Results</h2>
+            <p class="section-desc">Detailed risk analysis with AI-powered explanations</p>
+        </div>
+
+        <!-- Risk overview cards -->
+        <div class="results-overview">
+            <!-- Risk gauge -->
+            <div class="result-card gauge-card">
+                <h3>Cancer Risk Level</h3>
+                <div class="gauge-container">
+                    <svg class="gauge" viewBox="0 0 200 120">
+                        <defs>
+                            <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#06d6a0"/>
+                                <stop offset="50%" stop-color="#ffd166"/>
+                                <stop offset="100%" stop-color="#ef476f"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#1e293b" stroke-width="12" stroke-linecap="round"/>
+                        <path id="gauge-fill" d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+                        <text id="gauge-text" x="100" y="90" text-anchor="middle" fill="white" font-size="28" font-weight="700">—</text>
+                        <text x="100" y="108" text-anchor="middle" fill="#94a3b8" font-size="10">RISK SCORE</text>
+                    </svg>
+                </div>
+                <div class="prediction-label" id="prediction-label">Awaiting Analysis</div>
+            </div>
+
+            <!-- Classification card -->
+            <div class="result-card classification-card">
+                <h3>Classification</h3>
+                <div class="classification-result" id="classification-result">
+                    <div class="class-icon" id="class-icon">?</div>
+                    <div class="class-text" id="class-text">—</div>
+                </div>
+                <div class="prob-bars">
+                    <div class="prob-bar-row">
+                        <span class="prob-label">Malignant</span>
+                        <div class="prob-bar-bg">
+                            <div class="prob-bar malignant" id="prob-malignant" style="width:0%"></div>
+                        </div>
+                        <span class="prob-value" id="prob-malignant-val">0%</span>
+                    </div>
+                    <div class="prob-bar-row">
+                        <span class="prob-label">Benign</span>
+                        <div class="prob-bar-bg">
+                            <div class="prob-bar benign" id="prob-benign" style="width:0%"></div>
+                        </div>
+                        <span class="prob-value" id="prob-benign-val">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model agreement -->
+            <div class="result-card agreement-card">
+                <h3>Model Consensus</h3>
+                <div class="agreement-ring">
+                    <svg viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="8"/>
+                        <circle id="agreement-ring" cx="60" cy="60" r="50" fill="none" stroke="#06d6a0" stroke-width="8" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/>
+                        <text id="agreement-text" x="60" y="58" text-anchor="middle" fill="white" font-size="22" font-weight="700">—</text>
+                        <text x="60" y="75" text-anchor="middle" fill="#94a3b8" font-size="9">AGREEMENT</text>
+                    </svg>
+                </div>
+                <div class="model-votes" id="model-votes"></div>
+            </div>
+        </div>
+
+        <!-- ==================== WHY THIS RESULT ==================== -->
+        <div class="explanation-section">
+            <div class="explanation-header">
+                <h3 class="section-title">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="url(#grad)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                    Why This Result?
+                </h3>
+                <p class="section-desc">Explainable AI reveals the factors behind the prediction</p>
+            </div>
+
+            <!-- Risk factors -->
+            <div class="risk-factors-grid">
+                <div class="risk-column risk-increasing">
+                    <h4 class="risk-col-title danger">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                        Factors Increasing Risk
+                    </h4>
+                    <div id="risk-increasing-list" class="risk-list"></div>
+                </div>
+                <div class="risk-column risk-decreasing">
+                    <h4 class="risk-col-title safe">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+                        Factors Decreasing Risk
+                    </h4>
+                    <div id="risk-decreasing-list" class="risk-list"></div>
+                </div>
+            </div>
+
+            <!-- SHAP Feature Importance chart -->
+            <div class="chart-section">
+                <h4 class="subsection-title">SHAP Feature Importance</h4>
+                <p class="chart-desc">Each bar shows how much a feature pushed the prediction toward Malignant (red) or Benign (green)</p>
+                <div class="shap-chart" id="shap-chart"></div>
+            </div>
+
+            <!-- LIME explanation -->
+            <div class="chart-section">
+                <h4 class="subsection-title">LIME Local Explanation</h4>
+                <p class="chart-desc">Rules discovered by a local surrogate model that approximate how the prediction was made</p>
+                <div class="lime-rules" id="lime-rules"></div>
+            </div>
+
+            <!-- Per-model comparison -->
+            <div class="chart-section">
+                <h4 class="subsection-title">Model Comparison</h4>
+                <p class="chart-desc">Predictions from all three ML models for cross-validation</p>
+                <div class="model-table-container">
+                    <table class="model-table" id="model-table">
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>Prediction</th>
+                                <th>P(Malignant)</th>
+                                <th>P(Benign)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="model-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MODEL INFO SECTION ==================== -->
+    <section id="models" class="section">
+        <div class="section-header">
+            <h2 class="section-title">Model Performance</h2>
+            <p class="section-desc">Trained on the Wisconsin Breast Cancer dataset (569 samples, 30 features)</p>
+        </div>
+        <div class="metrics-grid" id="metrics-grid"></div>
+    </section>
+
+    <!-- ==================== ABOUT SECTION ==================== -->
+    <section id="about" class="section">
+        <div class="section-header">
+            <h2 class="section-title">About This Tool</h2>
+        </div>
+        <div class="about-grid">
+            <div class="about-card">
+                <div class="about-icon">🔬</div>
+                <h4>Data Science</h4>
+                <p>Uses the Wisconsin Breast Cancer dataset with 30 cell nucleus features extracted from digitized images of fine needle aspirates (FNA).</p>
+            </div>
+            <div class="about-card">
+                <div class="about-icon">🤖</div>
+                <h4>ML Algorithms</h4>
+                <p>Three models — XGBoost, Random Forest, and Logistic Regression — are trained and compared for maximum reliability.</p>
+            </div>
+            <div class="about-card">
+                <div class="about-icon">🧠</div>
+                <h4>Explainable AI</h4>
+                <p>SHAP (SHapley Additive exPlanations) and LIME (Local Interpretable Model-agnostic Explanations) reveal the reasoning behind every prediction.</p>
+            </div>
+            <div class="about-card">
+                <div class="about-icon">⚠️</div>
+                <h4>Disclaimer</h4>
+                <p>This is an educational tool for demonstration purposes. It should NOT be used for actual medical diagnosis. Always consult a healthcare professional.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer">
+        <p>Early Breast Cancer Risk Predictor — Built with Data Science, ML &amp; Explainable AI</p>
+        <p class="footer-sub">Educational purposes only. Not for clinical use.</p>
+    </footer>
+
+    <!-- Loading overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display:none;">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>Analyzing risk factors…</p>
+            <p class="loading-sub">Running SHAP & LIME explanations</p>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
