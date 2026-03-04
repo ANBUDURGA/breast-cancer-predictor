@@ -32,7 +32,6 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
-import xgboost as xgb
 import shap
 from lime.lime_tabular import LimeTabularExplainer
 
@@ -151,14 +150,6 @@ def train_all_models():
 
     # ------- Models -------
     models = {
-        "XGBoost": xgb.XGBClassifier(
-            eval_metric="logloss",
-            random_state=42,
-            n_estimators=100,
-            max_depth=5,
-            learning_rate=0.1,
-            use_label_encoder=False,
-        ),
         "Random Forest": RandomForestClassifier(
             n_estimators=200, max_depth=10, random_state=42
         ),
@@ -196,7 +187,7 @@ def train_all_models():
 
     # ------- SHAP explainer (on best model) -------
     best_model = models[best_model_name]
-    if best_model_name in ("XGBoost", "Random Forest"):
+    if best_model_name == "Random Forest":
         shap_explainer = shap.TreeExplainer(best_model)
     else:
         shap_explainer = shap.LinearExplainer(
